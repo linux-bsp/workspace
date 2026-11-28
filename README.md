@@ -11,6 +11,7 @@
 | `linux/linux-7.0/` | Linux 内核及板级驱动 |
 | `uboot/u-boot-2026.04/` | R5/A53 SPL 和 U-Boot |
 | `edk/` | PDM/PDI 外设管理及业务服务 |
+| `edk/user/domain/` | 遥测共享类型与 IPC、固件身份及归档规则；通用 BSL 与运行时应用分别维护 |
 | `edk/user/apps/` | 遥控遥测、PMC 管理 Web、OTA、设备日志及授时 |
 | `libbmc/` | 独立 BMC SDK 源码快照 |
 | `docs/` | 硬件资料与设计文档 |
