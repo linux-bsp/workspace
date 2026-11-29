@@ -19,7 +19,7 @@
 
 EDK 子仓提供设备工具、PMC 主机服务和共享协议。载荷服务器的 BMC 和 PMC 客户端统一由 `libserver` 提供。
 当前模块与构建基线见 [EDK 架构](edk/docs/architecture.md)、[软件架构框图](edk/docs/软件架构设计.drawio) 和 [模块契约与维护入口](edk/docs/guides/module-contracts.md)。
-EDK 目录结构、抽象分层及函数命名重构 R0–R8 软件工程验收及 R8 两项交付后复核已完成，见[开发计划](edk/docs/edk-structure-naming-refactoring-plan.md)、[最终验收与硬件限制](edk/docs/edk-structure-r8-validation.md)和[命名迁移清单](edk/docs/guides/naming-migration.tsv)。第二产品实机、物理星务对端和新 bootloader 安装按用户授权略过，仍为未验证；正式 AM625 已有 [R7 实机 OTA success 与独立新会话接手记录](edk/docs/edk-structure-r7-validation.md)。新维护者先从 [EDK 的开发任务与首个测试](edk/README.md#第一次开发)进入，再按需查模块契约；[执行提示词](edk/docs/edk-structure-naming-refactoring-prompt.md)列出了 R8 当前待修复、待验收的[旧版 CMake 来源校验](edk/docs/edk-structure-naming-refactoring-plan.md#旧版-cmake-来源校验)。
+EDK 目录结构、抽象分层及函数命名重构 R0–R8 软件工程验收及 R8 来源与命名复核（含旧版 CMake 来源校验）已完成，见[开发计划](edk/docs/edk-structure-naming-refactoring-plan.md)、[最终验收与限制](edk/docs/edk-structure-r8-validation.md)和[命名迁移清单](edk/docs/guides/naming-migration.tsv)。CMake 3.21.4 另有 SDK 安装元数据识别限制，见验收第 8 节。第二产品实机、物理星务对端和新 bootloader 安装按用户授权略过，仍为未验证；正式 AM625 已有 [R7 实机 OTA success 与独立新会话接手记录](edk/docs/edk-structure-r7-validation.md)。新维护者先从 [EDK 的开发任务与首个测试](edk/README.md#第一次开发)进入，再按需查模块契约；[执行提示词](edk/docs/edk-structure-naming-refactoring-prompt.md)已转为完成后的维护交接入口。
 已完成的 EDK 开发计划、工程及 AM625 实机验收统一通过[历史索引](edk/docs/history.md)回读。
 
 ## 拉取与构建
