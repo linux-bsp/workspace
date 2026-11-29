@@ -19,7 +19,7 @@
 
 EDK 子仓提供设备工具、PMC 主机服务和共享协议。载荷服务器的 BMC 和 PMC 客户端统一由 `libserver` 提供。
 当前模块与构建基线见 [EDK 架构](edk/docs/architecture.md)、[软件架构框图](edk/docs/软件架构设计.drawio) 和 [模块契约与维护入口](edk/docs/guides/module-contracts.md)。
-EDK 目录结构、抽象分层及函数命名重构见[开发计划](edk/docs/edk-structure-naming-refactoring-plan.md)与[执行提示词](edk/docs/edk-structure-naming-refactoring-prompt.md)。R5 已完成，见 [应用目录和内部命名验收及实机记录](edk/docs/edk-structure-r5-validation.md)；下一阶段 R6。
+EDK 目录结构、抽象分层及函数命名重构见[开发计划](edk/docs/edk-structure-naming-refactoring-plan.md)与[执行提示词](edk/docs/edk-structure-naming-refactoring-prompt.md)。R6 已完成，见 [PDM/PDI 与测试归属验收及实机记录](edk/docs/edk-structure-r6-validation.md)；下一阶段 R7。
 已完成的 EDK 开发计划、工程及 AM625 实机验收统一通过[历史索引](edk/docs/history.md)回读。
 
 ## 拉取与构建
