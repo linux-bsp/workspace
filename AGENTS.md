@@ -1,69 +1,93 @@
-# Repository Guidelines
+# AM625 workspace guidelines
 
-## Project Structure & Module Organization
-This repository is a BSP workspace that aggregates the main source trees as Git submodules. Keep the repository root focused on workspace metadata, documentation, and submodule entries.
+## Where to work
 
-- `buildroot/` for the Buildroot source tree
-- `bsp-base-external/` for board-specific Buildroot external configuration
-- `linux/` for Linux kernel source trees, grouped by version such as `linux/linux-7.0/` and `linux/ti-linux-kernel-6.18.13/`
-- `uboot/` for U-Boot source trees, grouped by version such as `uboot/uboot-2024.10/` and `uboot/ti-u-boot-2025.10/`
-- `edk/` for peripheral management and the integrated device-manager module
-- `edk/user/apps/{pmcd,fwctl,logctl,timectl}/` and `edk/user/lib/` for device management
-- `docs/<board>/` for board-specific reference manuals, datasheets, schematics, and related documents
+This repository pins submodules and holds the [workspace guide](README.md) and
+[AM625 board documentation](docs/am62x/README.md). Check `.gitmodules` and the
+active Buildroot configuration for the selected sources. Work in the repository
+that owns the change.
 
-Do not mix generated build outputs into the repository root. Put new root-level documentation in `README.md`; put board-specific documents under `docs/<board>/` unless a tool requires a specific file at the root.
+- `buildroot/` owns the build system. `bsp-base-external/` owns the board
+  defconfig, packages, rootfs overlay, service units, image layout and recovery.
+- The AM625 defconfig selects `linux/linux-7.0/` and `uboot/u-boot-2026.04/`.
+  Both R5 and A53 use the configured U-Boot tree.
+- Follow [EDK guidelines](edk/AGENTS.md) for `edk/`. The management board runs
+  the CCM services. The payload host runs `pmcd`. The BMC and PMC clients
+  belong to EDK's `libserver`. `libbmc/` is a separate SDK snapshot.
+- Put board references in `docs/am62x/`, EDK contracts in `edk/docs/` and
+  generated files, local test logs and evidence in ignored output directories.
+  Keep the workspace root for metadata and the main README. Follow the
+  conventions and test layout of each owning repository.
 
-## Build, Test, and Development Commands
-Use the workspace Buildroot configuration and keep generated files under `output/`:
+## Build and check
 
-- `make -C buildroot O="$PWD/output/am625" all` builds the configured AM625 image.
-- `make -C buildroot O="$PWD/output/am625" host-edk` builds host management tools.
-- `ctest --test-dir edk/.build/management-tests --output-on-failure -R management_logging` checks logging.
-- `ctest --test-dir edk/.build/management-tests --output-on-failure -R management_firmware` checks firmware transactions.
-- `git submodule update --init --recursive` initializes the source repositories.
+Run these commands from the workspace root. Initialize missing submodules with
+`git submodule update --init --recursive` on a fresh checkout. Preserve local
+work and the toolchain in an existing output.
 
-For a fresh build, select `bsp-base-external` with `BR2_EXTERNAL` and apply `alientek_am62x_defconfig` first; preserve an existing build's toolchain configuration when rebuilding packages.
+```sh
+out="$PWD/output/am625"
+# First configuration of a new output only
+make -C buildroot O="$out" BR2_EXTERNAL="$PWD/bsp-base-external" alientek_am62x_defconfig
+make -C buildroot O="$out" all
+```
 
-## Coding Style & Naming Conventions
-Use 4-space indentation for new text-based source files unless the chosen language has a stronger community standard. Prefer ASCII-only content unless non-ASCII is required.
+Reuse the configured output for source changes. Refresh only affected packages,
+then build and validate the configured image. For removed or moved files and stale
+objects, run `edk-dirclean` or `host-edk-dirclean` before reconfiguration.
+Use a clean separate output for a toolchain change or unresolved installation
+conflicts. Check which source, effective configuration and installed files the
+build used. See [EDK assembly](edk/docs/guides/project-assembly.md).
 
-Naming guidance:
+```sh
+out="$PWD/output/am625"
+make -C buildroot O="$out" edk-reconfigure
+make -C buildroot O="$out" host-edk-reconfigure
+make -C buildroot O="$out" all
+```
 
-- Directories: lowercase, hyphenated when needed
-- Files: descriptive and consistent with the language ecosystem
-- Classes/types: `PascalCase`
-- Functions/variables: `camelCase` or `snake_case`, matching the language
+`make -C buildroot O="$out" host-edk` builds the host tools. Use
+`make -C edk test-logctl` and `make -C edk test-fwctl` for native module tests,
+or `make -C edk test-project` to check project assembly. Follow the
+[EDK test prerequisites](edk/README.md#test-and-consume-the-sdk).
+Add regression coverage with the relevant feature or fix.
 
-Add formatting or lint configuration with the first language/toolchain added to the repo.
+## Stages and source delivery
 
-## Testing Guidelines
-Place tests under `tests/` and mirror the source layout where practical. Name tests after the unit under test, such as `tests/parser_test.*` or `tests/test_parser.*`, depending on the framework.
+Work on `master` in the workspace and active project repositories. For staged
+work, complete the agreed stages in order. Record the environment, commands,
+results and any explicitly deferred checks. A failing required check or missing
+required equipment keeps its stage open. Track deferred hardware acceptance
+separately. Respect the active task's device and publication restrictions.
 
-Every new feature or bug fix should include automated tests once a test framework exists.
+After validation, commit the stage's sources, tests, configuration, documentation
+and required records. Use short `type: imperative summary` commits. Exclude build
+outputs and unrelated edits. Push affected submodules first. Verify the commits
+on their intended remote branches, then commit and push the exact gitlinks with
+any workspace changes. Check the remote workspace pointers and remaining local
+changes. Resolve failed pushes and report tests and repository commits before
+continuing. For pull requests, describe the reason, visible impact and validation.
 
-## Commit & Pull Request Guidelines
-Use the existing concise commit convention: `type: imperative summary` (for example, `docs: add contributor guide`).
+## Firmware and release evidence
 
-Pull requests should include a short description, the reason for the change, and notes about validation performed. If the change affects user-visible behavior, include example output or screenshots where relevant.
+Source delivery, GitHub Releases and device OTA publication are separate actions.
+Run the firmware workflow only within the authorized release scope. Offline
+builds and isolated package tests do not authorize deployment, publication,
+tag changes or contact with devices.
 
-### Staged development
-
-Complete one plan stage at a time. Before committing, run its required checks and record the commands, environment and results. If a required check fails or its equipment is unavailable, keep the stage open and work on that stage until the check passes. Track hardware tests explicitly deferred by the plan under their assigned milestone.
-
-After validation passes, commit and push all project changes for the stage, including new files, deletions, configuration, tests, documentation and validation records. Commit and push affected submodules first, then commit their exact gitlinks and any workspace changes and push the workspace branch. Verify that each commit is reachable from its intended remote branch and that all changes from the stage have been committed. Resolve any push failure and verify again. Begin the next stage only after these checks succeed. Report the stage results and commit IDs by repository.
-
-## Firmware Release Workflow
-
-For firmware changes, complete the applicable tests and AM625 image validation, then publish the new OTA release automatically. The user has authorized this workflow; a separate publication confirmation is unnecessary.
-
-Commit the exact corresponding source changes only after the intended device reports `success` for that publication and running version following reboot and health confirmation. Download, installation, reboot, and boot-testing are not success. Preserve the release identity, device transaction, test results, and source snapshot for audit. If the release fails, rolls back, or is quarantined, retain the changes and investigate; do not commit it as a successful release or bypass quarantine.
-
-Commit affected submodules before updating their workspace gitlinks. Push each affected repository to its configured remote after committing; push submodules before the workspace gitlink commit. Do not include generated firmware or unrelated concurrent edits. Hardware confirmation of a kernel/rootfs OTA does not validate an uninstalled bootloader.
-
-Use `master` for workspace development and its active submodules. `edk/VERSION` is the shared EDK and firmware version source; Buildroot packages and firmware generation read it rather than duplicating a literal version. Keep it at `0.0.1` (firmware tag `v0.0.1`, packed version 1) unless the user explicitly requests a version change. Content changes produce a new full SHA256 identity; publication numbers remain distinct audit identifiers.
-
-Reuse the configured Buildroot working output (normally `output/am625`) for ordinary source-only changes; do not rebuild the toolchain and unrelated packages for every stage. Refresh the affected package sources and build state with `edk-reconfigure` / `host-edk-reconfigure` or the applicable `edk-dirclean` / `host-edk-dirclean` when source moves, deletions, or stale objects require it, then run the complete configured image build and its required validation. Verify the exact selected source and installed artifacts; if configuration/toolchain changes or stale installed outputs cannot be safely reconciled, use an independent clean build.
-
-Before a later build can overwrite working files, archive each actual candidate/release and its image digests, configuration, source snapshot, test records, publication and device transaction in a unique release/evidence directory. Never overwrite earlier release archives.
-
-Use concise `[module] [INFO|WARN|ERROR] message` firmware logs; avoid separator banners and duplicate prefixes. Persist firmware identity and download metadata in the OTA server SQLite catalog; UI refresh must not rehash unchanged payloads. Keep one active publication and retain historical publication/audit records.
+- `edk/VERSION` is the common version source for the EDK, Buildroot packages and
+  board firmware. Keep `0.0.1` unless explicitly asked to change it. Content
+  identity uses the full SHA256. Publication numbers are separate audit IDs.
+- Before another build overwrites an actual candidate, preserve its configuration,
+  sources, image hashes, test records and any publication and device transaction
+  in a unique evidence directory. Never overwrite earlier release evidence.
+- For an authorized OTA release, validate the AM625 image before publication.
+  Commit the release sources only after the intended device reports `success`
+  for that publication and running version following reboot and health checks.
+  Investigate failure, rollback or quarantine. Keep the changes and evidence.
+  Never bypass quarantine or count a download, installation or boot test as
+  success. A kernel/rootfs OTA cannot verify an uninstalled bootloader.
+- Keep a single active publication, historical audit records and stable firmware
+  identity and download metadata in the server SQLite catalog. Avoid rehashing
+  unchanged payloads on UI refresh. Use concise `[module] [INFO|WARN|ERROR] message`
+  logs without banners or duplicate prefixes.

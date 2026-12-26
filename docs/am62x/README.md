@@ -2,7 +2,7 @@
 
 ## 当前使用
 
-- EDK 目录结构与命名重构 · [计划](../../edk/docs/edk-structure-naming-refactoring-plan.md) · [执行提示词](../../edk/docs/edk-structure-naming-refactoring-prompt.md)
+- [EDK 架构](../../edk/docs/architecture.md) · [产品装配](../../edk/docs/guides/project-assembly.md) · [模块开发](../../edk/docs/guides/module-contracts.md)
 - [工作区拉取和构建](../../README.md)
 - [固件升级、槽位与恢复操作](firmware-upgrade-guide.md)
 - [固件包 HWID 与自动发布](firmware-hwid-publication.md)
@@ -18,8 +18,6 @@
 
 ## 验证与溯源
 
-已完成的 EDK 开发专项、工程回归和 AM625 实机验收（含发布身份、设备事务和提交）见
-[EDK 历史索引](../../edk/docs/history.md)，按固定 Git 提交回读原文。
 - [构建框架优化验收](build-framework-validation.md)
 - [固件下载、事务与恢复优化验证](firmware-upgrade-optimization-validation.md)
 - [OTA 启动失败日志实机验证](ota-boot-failure-log-validation.md)

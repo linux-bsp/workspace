@@ -19,8 +19,7 @@
 
 EDK 子仓提供设备工具、PMC 主机服务和共享协议。载荷服务器的 BMC 和 PMC 客户端统一由 `libserver` 提供。
 当前模块与构建基线见 [EDK 架构](edk/docs/architecture.md)、[软件架构框图](edk/docs/软件架构设计.drawio) 和 [模块契约与维护入口](edk/docs/guides/module-contracts.md)。
-EDK 目录结构、抽象分层及函数命名重构 R0–R8 软件工程验收及 R8 来源与命名复核（含旧版 CMake 来源校验）已完成，见[开发计划](edk/docs/edk-structure-naming-refactoring-plan.md)、[最终验收与限制](edk/docs/edk-structure-r8-validation.md)和[命名迁移清单](edk/docs/guides/naming-migration.tsv)。CMake 3.21.4 另有 SDK 安装元数据识别限制，见验收第 8 节。第二产品实机、物理星务对端和新 bootloader 安装按用户授权略过，仍为未验证；正式 AM625 已有 [R7 实机 OTA success 与独立新会话接手记录](edk/docs/edk-structure-r7-validation.md)。新维护者先从 [EDK 的开发任务与首个测试](edk/README.md#第一次开发)进入，再按需查模块契约；[执行提示词](edk/docs/edk-structure-naming-refactoring-prompt.md)已转为完成后的维护交接入口。
-已完成的 EDK 开发计划、工程及 AM625 实机验收统一通过[历史索引](edk/docs/history.md)回读。
+新维护者从 [EDK 首次开发](edk/README.md#第一次开发) 开始。产品适配、板号选择和 SDK 交付见[项目装配指南](edk/docs/guides/project-assembly.md)。
 
 ## 拉取与构建
 
@@ -41,11 +40,11 @@ SDK 使用独立输出目录，按 [BSP 外部层说明](bsp-base-external/READM
 ```sh
 make -C buildroot O="$PWD/output/am625" host-edk
 export PATH="$PWD/output/am625/host/bin:$PATH"
-dmserver --root "$PWD/output/device-feed" \
+pmcd --root "$PWD/output/device-feed" \
   --bind 0.0.0.0 --port 8090 --sol-debug-no-auth
 ```
 
-使用 [Device Manager](edk/user/apps/pmcd/README.md) 管理固件上传、发布、设备升级结果及审计。OTA/SOL 位于侧栏；SOL 支持只读网络日志查看和回放，当前调试环境免凭据自动连接，配置见 [SOL 指南](edk/user/apps/pmcd/README.md#启动日志与异常证据)。端口 8090 避开本机 GitLab 的 8080。
+使用 [pmcd 管理服务](edk/user/apps/pmcd/README.md) 管理固件上传、发布、设备升级结果及审计。OTA/SOL 位于侧栏；SOL 支持只读网络日志查看和回放，当前调试环境免凭据自动连接，配置见 [SOL 指南](edk/user/apps/pmcd/README.md#启动日志与异常证据)。端口 8090 避开本机 GitLab 的 8080。
 
 OTA 自动按固件包声明的全部 HWID 发布，页面产品信息从 HWID 解析。身份字段与配置见 [HWID 说明](edk/user/apps/fwctl/README.md#hwid)，操作与验证见 [固件 HWID 自动发布](docs/am62x/firmware-hwid-publication.md)。
 

@@ -48,6 +48,4 @@ timectl status
 日志上传或校时失败不应直接否决已有有效固件。辅助功能降级仍需保留具体原因。
 变更健康策略时，先核对实际必需服务和网口，不默认要求 eth1 或 CAN 为平台链路。
 
-历史 systemd 迁移与故障注入结果见
-[历史验收](validation-history.md#systemd-migration)，最新版本见
-[模块重构历史验收](../../edk/docs/history.md)。
+服务与各进程的职责见 [EDK 运行架构](../../edk/docs/architecture.md#运行边界)。
