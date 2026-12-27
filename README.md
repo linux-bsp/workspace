@@ -32,14 +32,34 @@ EDK 子仓提供设备工具、PMC 主机服务和共享协议。载荷服务器
 ```sh
 git clone --recurse-submodules git@github.com:linux-bsp/workspace.git am62x
 cd am62x
-make -C buildroot O="$PWD/output/am625" \
-  BR2_EXTERNAL="$PWD/bsp-base-external" alientek_am62x_defconfig
-make -C buildroot O="$PWD/output/am625" all
+make check
+make am625
 ```
 
-首次构建的 defconfig 使用内部工具链，无需预装 SDK。已有输出目录直接执行 `all`，保留当前工具链设置。可通过 `BR2_DL_DIR="$HOME/workspaces/dl"` 共享下载缓存。镜像生成在 `output/am625/images/`。
+在工作区根目录运行 `make` 查看帮助。需要 Git、GNU Make、Python 3 和 Buildroot 的主机依赖。
+首次构建使用内部工具链，无需预装 SDK。用 `BR2_DL_DIR="$HOME/workspaces/dl"` 共享下载缓存。
+镜像生成在 `output/am625/images/`。
 
-SDK 使用独立输出目录，按 [BSP 外部层说明](bsp-base-external/README.md) 执行 `make sdk` 后手动解压并运行 `relocate-sdk.sh`。共享工具链可放在 `~/workspaces/toolchain/`。
+| 操作 | 工作区命令 |
+| --- | --- |
+| 初始化缺失的子仓，保留已有检出 | `make init` |
+| 查看本地改动和子仓状态 | `make status` |
+| 仅配置一个输出目录 | `make config-am625`、`make config-pmc` 或 `make config-sdk` |
+| 增量构建管理板镜像 | `make am625` |
+| 修改 EDK 后刷新管理板包、开发机工具并重建镜像 | `make edk host am625` |
+| 构建飞腾载荷端用户服务安装包 | `make pmc` |
+| 打包 AM62x 交叉工具链 | `make sdk` |
+| 验证配置隔离，或连同 BSP 集成测试一起运行 | `make test-workspace` 或 `make test` |
+
+已有输出会复用 `.config`，遇到用途不符的目录会停止。另建输出可用
+`make OUT=output/validation/my-build am625`，`OUT` 指定三个输出的父目录。
+单独切换工具链、源码或增删文件后的包清理，使用 [Buildroot 原生命令](bsp-base-external/README.md)
+和单个输出目录 `O=`。SDK 解压后先运行 `relocate-sdk.sh`，工具链可独立放在 `~/workspaces/toolchain/`。
+
+`make check` 在本地核对 `.gitmodules`、Git 索引中的子仓提交、子仓工作树和默认配置引用。
+没有输出时只检查源码。已有输出时还核对用途、Buildroot 实际选择的源码、产品目录及已有的
+EDK 构建记录和板级镜像清单。该命令在临时目录查询 Buildroot，不重配现有输出。
+有意改动子仓时，可直接构建和测试，提交子仓并在主仓暂存对应指针后再做一致性检查。
 
 ## 本地输出与清理
 
@@ -71,7 +91,7 @@ SDK 使用独立输出目录，按 [BSP 外部层说明](bsp-base-external/READM
 本地联调使用开发机程序。
 
 ```sh
-make -C buildroot O="$PWD/output/am625" host-edk
+make host
 mkdir -p output/validation
 feed=$(mktemp -d "$PWD/output/validation/pmcd-local.XXXXXXXX")
 output/am625/host/bin/pmcd --root "$feed" --bind 127.0.0.1 --port 8090 --ntp-port 8123
@@ -92,9 +112,9 @@ AM625 的操作、服务、可靠性边界与验证资料统一见 [板卡文档
 ## 子模块与版本管理
 
 ```sh
-git submodule update --init --recursive
-git submodule status
-git status --short
+make init
+make status
+make check
 ```
 
 默认使用本仓库记录的准确提交。当前开发统一使用 `master`，EDK、Linux 原 OTA 开发线已经合入主分支。`.gitmodules` 中的 `branch = master` 只影响显式执行 `git submodule update --remote`；普通子模块初始化仍检出固定提交，可能显示 detached HEAD。

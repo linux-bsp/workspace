@@ -22,20 +22,19 @@ that owns the change.
   Put each run's logs and evidence in a new `output/validation/<task>-XXXXXXXX/`.
   Preserve active builds, delivery evidence and local-only files. Archive old
   logs only after checking references, recording paths and verifying hashes.
-  Keep the workspace root for metadata and the main README. Follow the
-  conventions and test layout of each owning repository.
+  Keep the root Makefile small. Put workspace checks in `scripts/` and
+  package or board behavior in the owning repository.
 
 ## Build and check
 
-Run these commands from the workspace root. Initialize missing submodules with
-`git submodule update --init --recursive` on a fresh checkout. Preserve local
-work and the toolchain in an existing output.
+Run `make` at the workspace root for the available targets. Use `make init`
+to fill missing submodules, then `make status` to review existing checkouts.
+Use `OUT=<parent>` for isolated builds. Keep Buildroot's `O=` for a single
+tree when calling `make -C buildroot` directly.
 
 ```sh
-out="$PWD/output/am625"
-# First configuration of a new output only
-make -C buildroot O="$out" BR2_EXTERNAL="$PWD/bsp-base-external" alientek_am62x_defconfig
-make -C buildroot O="$out" all
+make check
+make am625
 ```
 
 Reuse the configured output for source changes. Refresh only affected packages,
@@ -46,20 +45,21 @@ conflicts. Check which source, effective configuration and installed files the
 build used. See [EDK assembly](edk/docs/guides/project-assembly.md).
 
 ```sh
-out="$PWD/output/am625"
-make -C buildroot O="$out" edk-reconfigure
-make -C buildroot O="$out" host-edk-reconfigure
-make -C buildroot O="$out" all
+make edk host am625
 ```
 
-`make -C buildroot O="$out" host-edk` builds the host tools. Use
+`make host` refreshes the developer tools. `make test-workspace` checks
+configuration isolation. `make test` includes the BSP integration suite.
+Use `make check` with clean submodules and their intended pins staged
+to verify source and output consistency. Use
 `make -C edk test-logctl` and `make -C edk test-fwctl` for native module tests,
 or `make -C edk test-project` to check project assembly. Follow the
 [EDK test prerequisites](edk/README.md#test-and-consume-the-sdk).
 Add regression coverage with the relevant feature or fix.
 
-Build the [S5000C PMC package](bsp-base-external/README.md#phytium-s5000c-pmc-user-service)
-in `output/pmc-phytium-s5000c` with `phytium_s5000c_defconfig`. Run its package
+Run `make pmc` from the root to build the
+[S5000C PMC package](bsp-base-external/README.md#phytium-s5000c-pmc-user-service)
+under `output/pmc-phytium-s5000c`. Run its package
 test using QEMU user mode or native AArch64. Keep deployment and service
 activation separate from the build.
 
