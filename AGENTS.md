@@ -55,6 +55,11 @@ or `make -C edk test-project` to check project assembly. Follow the
 [EDK test prerequisites](edk/README.md#test-and-consume-the-sdk).
 Add regression coverage with the relevant feature or fix.
 
+Build the [S5000C PMC package](bsp-base-external/README.md#phytium-s5000c-pmc-user-service)
+in `output/pmc-phytium-s5000c` with `phytium_s5000c_defconfig`. Run its package
+test using QEMU user mode or native AArch64. Keep deployment and service
+activation separate from the build.
+
 ## Stages and source delivery
 
 Work on `master` in the workspace and active project repositories. For staged

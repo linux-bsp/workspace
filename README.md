@@ -41,14 +41,26 @@ make -C buildroot O="$PWD/output/am625" all
 
 SDK 使用独立输出目录，按 [BSP 外部层说明](bsp-base-external/README.md) 执行 `make sdk` 后手动解压并运行 `relocate-sdk.sh`。共享工具链可放在 `~/workspaces/toolchain/`。
 
-## 设备管理与日志
+## 开发机与载荷服务器
+
+| 运行位置 | 构建配置与目标 | 产物 |
+| --- | --- | --- |
+| AM625 管理板 | `alientek_am62x_defconfig` 的 `edk` | `output/am625/target/` 中的 CCM 程序，随镜像交付 |
+| 开发机 | AM625 输出中的 `host-edk` | `output/am625/host/bin/pmcd`，用于本地联调 |
+| 飞腾 S5000C | `phytium_s5000c_defconfig` 的 `edk` | `output/pmc-phytium-s5000c/images/pmcd-phytium-s5000c-aarch64.tar.gz` |
+
+飞腾 PMC 独立构建，沿用现有服务器 Linux 和用户服务。首次配置、离线验包、安装与回退见
+[BSP 交付说明](bsp-base-external/README.md#phytium-s5000c-pmc-user-service)。
+本地联调使用开发机程序。
 
 ```sh
 make -C buildroot O="$PWD/output/am625" host-edk
-export PATH="$PWD/output/am625/host/bin:$PATH"
-pmcd --root "$PWD/output/device-feed" \
-  --bind 0.0.0.0 --port 8090 --sol-debug-no-auth
+mkdir -p output/validation
+feed=$(mktemp -d "$PWD/output/validation/pmcd-local.XXXXXXXX")
+output/am625/host/bin/pmcd --root "$feed" --bind 127.0.0.1 --port 8090 --ntp-port 8123
 ```
+
+## 设备管理与日志
 
 使用 [pmcd 管理服务](edk/user/apps/pmcd/README.md) 管理固件上传、发布、设备升级结果及审计。OTA/SOL 位于侧栏；SOL 支持只读网络日志查看和回放，当前调试环境免凭据自动连接，配置见 [SOL 指南](edk/user/apps/pmcd/README.md#启动日志与异常证据)。端口 8090 避开本机 GitLab 的 8080。
 
