@@ -41,6 +41,23 @@ make -C buildroot O="$PWD/output/am625" all
 
 SDK 使用独立输出目录，按 [BSP 外部层说明](bsp-base-external/README.md) 执行 `make sdk` 后手动解压并运行 `relocate-sdk.sh`。共享工具链可放在 `~/workspaces/toolchain/`。
 
+## 本地输出与清理
+
+`output/` 由 Git 忽略。每种构建使用独立目录，避免复用另一种配置的工具链或安装树。
+
+| 目录 | 内容与保留方式 |
+| --- | --- |
+| `output/am625/` | 管理板镜像和开发机工具，保留 `.config`、`host/` 和增量构建状态 |
+| `output/pmc-phytium-s5000c/` | 载荷端程序及安装包 |
+| `output/am62x-sdk/` | AM62x 交叉工具链 SDK 的独立构建 |
+| `output/validation/<任务>-<唯一后缀>/` | 一次验证的环境、命令、日志、测试输出及校验值 |
+| `output/deliverables/` | 需单独留存的交付件，按交付批次隔离 |
+
+用 `mktemp -d` 创建每次验证的目录，避免零散日志写到 `output/` 顶层。清理前核对引用和在用状态。
+旧构建可能记录绝对路径，保留在原位。确认无引用的旧日志可按批次移入 `output/validation/history/`，
+保留原路径清单与 SHA256。发布证据、设备记录、本地独有文件和未提交资料单独保留。
+覆盖候选镜像前先保存其配置、源码版本、镜像校验值和相关验证记录。不要整目录清空 `output/`。
+
 ## 开发机与载荷服务器
 
 | 运行位置 | 构建配置与目标 | 产物 |

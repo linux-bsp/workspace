@@ -18,7 +18,10 @@ that owns the change.
   the CCM services. The payload host runs `pmcd`. The BMC and PMC clients
   belong to EDK's `libserver`. `libbmc/` is a separate SDK snapshot.
 - Put board references in `docs/am62x/`, EDK contracts in `edk/docs/` and
-  generated files, local test logs and evidence in ignored output directories.
+  generated files in [separate output trees](README.md#本地输出与清理).
+  Put each run's logs and evidence in a new `output/validation/<task>-XXXXXXXX/`.
+  Preserve active builds, delivery evidence and local-only files. Archive old
+  logs only after checking references, recording paths and verifying hashes.
   Keep the workspace root for metadata and the main README. Follow the
   conventions and test layout of each owning repository.
 
