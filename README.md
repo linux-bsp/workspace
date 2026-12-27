@@ -31,7 +31,7 @@ make -C buildroot O="$PWD/output/am625" \
 make -C buildroot O="$PWD/output/am625" all
 ```
 
-首次构建的 defconfig 使用内部工具链，不依赖预装 SDK。已有输出目录直接执行 `all`；不要重新应用 defconfig 覆盖定制的外部工具链设置。下载缓存可通过 `BR2_DL_DIR="$HOME/workspaces/dl"` 共享。镜像生成在 `output/am625/images/`。
+首次构建的 defconfig 使用内部工具链，无需预装 SDK。已有输出目录直接执行 `all`，保留当前工具链设置。可通过 `BR2_DL_DIR="$HOME/workspaces/dl"` 共享下载缓存。镜像生成在 `output/am625/images/`。
 
 SDK 使用独立输出目录，按 [BSP 外部层说明](bsp-base-external/README.md) 执行 `make sdk` 后手动解压并运行 `relocate-sdk.sh`。共享工具链可放在 `~/workspaces/toolchain/`。
 
@@ -66,4 +66,6 @@ git status --short
 
 EDK 和设备固件共用 [edk/VERSION](edk/VERSION)，当前为 `0.0.1`。Buildroot 的 target/host EDK 包和板级 `firmware.json` 都读取此文件；同版本的不同内容通过 SHA256 hash ID 区分。
 
-修改后先提交子仓库，再更新工作区 gitlink。推送工作区前确保引用的子仓库提交已上传。版本仅在明确要求时调整；设备重启并通过健康检查、上报成功之后才提交对应代码。验证记录见 [AM625 发布记录](bsp-base-external/board/ti/am625/releases/README.md)。
+离线验证通过后，先提交并推送子仓库，核对远端提交后再提交和推送工作区指针。记录验证环境、命令、结果及未验项。版本仅在明确要求时调整。
+
+源码交付、GitHub Release 和设备 OTA 分别授权。仅在获准执行 OTA 的交付流程中，等待目标设备重启、通过健康检查并上报对应版本成功后，再提交该次发布对应的源码。验证记录见 [AM625 发布记录](bsp-base-external/board/ti/am625/releases/README.md)。
