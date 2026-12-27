@@ -7,8 +7,11 @@ This repository pins submodules and holds the [workspace guide](README.md) and
 active Buildroot configuration for the selected sources. Work in the repository
 that owns the change.
 
-- `buildroot/` owns the build system. `bsp-base-external/` owns the board
-  defconfig, packages, rootfs overlay, service units, image layout and recovery.
+- `buildroot/` owns the build system. `bsp-base-external/` owns packaging,
+  board interfaces, units, storage layout and recovery. Select a single
+  `products/<name>/rootfs-overlay` after the common and board overlays.
+  Keep deployment addresses, trust material and node settings with the
+  product. EDK's `projects/` owns the HWID, protocol and command/telemetry tables.
 - The AM625 defconfig selects `linux/linux-7.0/` and `uboot/u-boot-2026.04/`.
   Both R5 and A53 use the configured U-Boot tree.
 - Follow [EDK guidelines](edk/AGENTS.md) for `edk/`. The management board runs

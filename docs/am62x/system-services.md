@@ -23,8 +23,8 @@ systemd 负责硬件 watchdog、服务启动与重启。`fwctl` 负责板级健�
 
 ## 配置位置
 
-- 板级 unit、preset、网络、journal 和 watchdog：BSP board/ti/am625/rootfs-overlay。
-- EDK 服务模板位于 `user/integration/systemd/`。
+- [板级 overlay](../../bsp-base-external/board/ti/am625/rootfs-overlay/) 提供 unit、preset、接口命名、journal 和 watchdog。
+- [产品目录](../../bsp-base-external/products/phytium-s5000c/) 提供网络配置、恢复网络、节点及证书。构建时 `endpoints.conf` 的服务地址写入板端 `system.conf`。
 - `/etc/edk/system.conf` 的 `[health]` 段要求 networkd、遥测和星务单元就绪，以及 lo、eth0 在本机已启用。外部链路状态独立观察。
 - OTA、日志和时间的板级默认配置分别位于 `/etc/edk/system.conf` 的 `[ota]`、`[logging]`、`[time]` 段。
 - journal 使用有上限 RAM 存储，logctld 负责持久归档；不启用另一个服务抢先搬走 pstore。

@@ -8,6 +8,7 @@
 | --- | --- |
 | `buildroot/` | 构建系统 |
 | `bsp-base-external/` | 板卡配置、Buildroot 包、启动脚本、镜像布局 |
+| `bsp-base-external/products/` | 各产品的网络、恢复网络、服务端点、证书和节点部署配置 |
 | `linux/linux-7.0/` | Linux 内核及板级驱动 |
 | `uboot/u-boot-2026.04/` | R5/A53 SPL 和 U-Boot |
 | `edk/` | PDM/PDI 外设管理及业务服务 |
@@ -20,6 +21,11 @@
 EDK 子仓提供设备工具、PMC 主机服务和共享协议。载荷服务器的 BMC 和 PMC 客户端统一由 `libserver` 提供。
 当前模块与构建基线见 [EDK 架构](edk/docs/architecture.md)、[软件架构框图](edk/docs/软件架构设计.drawio) 和 [模块契约与维护入口](edk/docs/guides/module-contracts.md)。
 新维护者从 [EDK 首次开发](edk/README.md#第一次开发) 开始。产品适配、板号选择和 SDK 交付见[项目装配指南](edk/docs/guides/project-assembly.md)。
+
+修改部署地址或替换节点时，从[飞腾产品目录](bsp-base-external/products/phytium-s5000c/)开始。
+板级接口、存储、服务和升级兼容范围见 [AM625 板级说明](bsp-base-external/board/ti/am625/README.md)。
+星务协议、HWID 对应关系与遥控遥测表由 [EDK 项目](edk/projects/)维护。产品 overlay 只安装部署参数，
+同一镜像内仍由实际 HWID 唯一选择已编入的 EDK 项目。
 
 ## 拉取与构建
 
