@@ -16,7 +16,9 @@ that owns the change.
   Both R5 and A53 use the configured U-Boot tree.
 - Follow [EDK guidelines](edk/AGENTS.md) for `edk/`. The management board runs
   the CCM services. The payload host runs `pmcd`. The BMC and PMC clients
-  belong to EDK's `libserver`. `libbmc/` is a separate SDK snapshot.
+  belong to EDK's `libserver`. Keep the independent `libbmc` SDK, reference
+  projects and unrelated board manuals outside the product checkout.
+  Workspace builds and tests must work without those repositories.
 - Put board references in `docs/am62x/`, EDK contracts in `edk/docs/` and
   generated files in [separate output trees](README.md#本地输出与清理).
   Put each run's logs and evidence in a new `output/validation/<task>-XXXXXXXX/`.

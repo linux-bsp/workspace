@@ -14,8 +14,7 @@
 | `edk/` | PDM/PDI 外设管理及业务服务 |
 | `edk/user/domain/` | 遥测共享类型与 IPC、固件身份及归档规则；通用 BSL 与运行时应用分别维护 |
 | `edk/user/apps/` | 遥控遥测、PMC 管理 Web、OTA、设备日志及授时 |
-| `libbmc/` | 独立 BMC SDK 源码快照 |
-| `docs/` | 硬件资料与设计文档 |
+| `docs/am62x/` | AM625 硬件资料、操作说明与验收记录 |
 | `output/` | 本地构建、测试与发布产物，Git 忽略 |
 
 EDK 子仓提供设备工具、PMC 主机服务和共享协议。载荷服务器的 BMC 和 PMC 客户端统一由 `libserver` 提供。
@@ -26,6 +25,17 @@ EDK 子仓提供设备工具、PMC 主机服务和共享协议。载荷服务器
 板级接口、存储、服务和升级兼容范围见 [AM625 板级说明](bsp-base-external/board/ti/am625/README.md)。
 星务协议、HWID 对应关系与遥控遥测表由 [EDK 项目](edk/projects/)维护。产品 overlay 只安装部署参数，
 同一镜像内仍由实际 HWID 唯一选择已编入的 EDK 项目。
+
+### 独立 SDK 和参考资料
+
+`.gitmodules` 固定五个产品子仓。AM625 的 BMC 客户端随 `libserver` 交付。
+独立 BMC SDK 可在工作区同级用 `git clone git@github.com:wanguo99/libbmc.git` 单独获取，
+按该仓库的 CMake 说明构建。交叉编译时，使用方需在目标 sysroot 中提供所选后端的依赖，
+例如 Redfish 需要 libcurl 和 cJSON，IPMI 需要 FreeIPMI。
+
+`zd_interface`、电源控制参考工程和其他板卡手册可集中放在工作区外的 `references/`。
+需要查阅迁移前的 SDK 指针、i.MX6ULL 示例或 H200 手册时，使用
+`git ls-tree 4ba86736 libbmc docs/guide docs/debug-issues docs/imx6ull docs/h200` 查询原始版本。
 
 ## 拉取与构建
 
@@ -55,6 +65,8 @@ make am625
 `make OUT=output/validation/my-build am625`，`OUT` 指定三个输出的父目录。
 单独切换工具链、源码或增删文件后的包清理，使用 [Buildroot 原生命令](bsp-base-external/README.md)
 和单个输出目录 `O=`。SDK 解压后先运行 `relocate-sdk.sh`，工具链可独立放在 `~/workspaces/toolchain/`。
+将 `make sdk` 生成的工具链用作另一个 Buildroot 工程的外部工具链时，选择 GCC 15、Linux 7.0
+头文件、glibc 和 C++，使用前缀 `aarch64-buildroot-linux-gnu`，关闭 `BR2_TOOLCHAIN_EXTERNAL_INET_RPC`。
 
 `make check` 在本地核对 `.gitmodules`、Git 索引中的子仓提交、子仓工作树和默认配置引用。
 没有输出时只检查源码。已有输出时还核对用途、Buildroot 实际选择的源码、产品目录及已有的
